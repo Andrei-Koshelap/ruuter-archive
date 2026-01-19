@@ -5,6 +5,7 @@ import ee.buerokratt.ruuter.domain.DslInstance;
 import ee.buerokratt.ruuter.helper.MappingHelper;
 import ee.buerokratt.ruuter.helper.ScriptingHelper;
 import ee.buerokratt.ruuter.service.DslService;
+import ee.buerokratt.ruuter.service.exception.DSLExecutionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -35,7 +36,7 @@ class TemplateStepTest extends StepTestBase {
     }
 
     @Test
-    void execute_shouldCallTemplateWithNoInputAndStoreResult() {
+    void execute_shouldCallTemplateWithNoInputAndStoreResult() throws DSLExecutionException {
         HashMap<String, Object> testContext = new HashMap<>();
         String resultName = "result-name";
         String templateToCall = "call-me";
@@ -52,7 +53,7 @@ class TemplateStepTest extends StepTestBase {
         when(di.getMappingHelper()).thenReturn(mappingHelper);
         when(templateInstance.getReturnValue()).thenReturn(expectedResult);
         when(dslService.execute(templateToCall, "POST", new HashMap<>(), new HashMap<>(), new HashMap<>(), requestOrigin)).thenReturn(templateInstance);
-        templateStep.execute(di);
+        templateStep.executeStepAction(di);
 
         assertEquals(expectedResult, di.getContext().get(resultName));
     }

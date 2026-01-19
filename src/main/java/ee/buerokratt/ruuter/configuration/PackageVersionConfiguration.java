@@ -4,22 +4,25 @@ import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.PropertySources;
 
 @Getter
 @Configuration
-@PropertySource("file:/app/.env")
+@PropertySources({
+    @PropertySource(value = "file:/app/.env", ignoreResourceNotFound = true),
+    @PropertySource(value = "file:${user.dir}/app/.env", ignoreResourceNotFound = true)
+})
 public class PackageVersionConfiguration {
 
-    @Value("${BUILDTIME}")
+    @Value("${BUILDTIME:unknown}")
     private Long buildTime;
 
-    @Value("${MAJOR}")
+    @Value("${MAJOR:0}")
     private String major;
 
-    @Value("${MINOR}")
+    @Value("${MINOR:0}")
     private String minor;
 
-    @Value("${PATCH}")
+    @Value("${PATCH:0}")
     private String patch;
-
 }

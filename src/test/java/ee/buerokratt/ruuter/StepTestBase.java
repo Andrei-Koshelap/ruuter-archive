@@ -1,12 +1,13 @@
 package ee.buerokratt.ruuter;
 
 import ee.buerokratt.ruuter.domain.DslInstance;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.cloud.sleuth.Span;
-import org.springframework.cloud.sleuth.Tracer;
+
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -25,7 +26,8 @@ public class StepTestBase {
 
     @BeforeEach
     protected void mockTracer() {
-        when(di.getTracer()).thenReturn(tracer);
+        Span span = tracer.nextSpan().name("test");
+        span.start();
         when(tracer.nextSpan()).thenReturn(span);
         when(span.name(any())).thenReturn(span);
     }

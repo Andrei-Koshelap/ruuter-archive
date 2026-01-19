@@ -6,9 +6,9 @@ import ee.buerokratt.ruuter.domain.RuuterResponse;
 import ee.buerokratt.ruuter.service.DslService;
 import ee.buerokratt.ruuter.service.exception.DSLExecutionException;
 import ee.buerokratt.ruuter.util.LoggingUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,25 +17,21 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import static ee.buerokratt.ruuter.util.LoggingUtils.INCOMING_REQUEST;
-import static ee.buerokratt.ruuter.util.LoggingUtils.mapDeepToString;
 import static org.springframework.http.ResponseEntity.status;
 
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(path = "**")
+@RequestMapping(path = "/dsl/**")
 public class DslController {
     private final DslService dslService;
     private final ApplicationProperties properties;
@@ -45,9 +41,9 @@ public class DslController {
 
     @PostMapping(consumes = { MediaType.MULTIPART_FORM_DATA_VALUE})
     public ResponseEntity<Object> queryDslMultipart(@RequestBody(required = true) MultipartFile[] file,
-                                           @RequestParam(required = false) Map<String, Object> requestQuery,
-                                           @RequestHeader(required = false) Map<String, String> requestHeaders,
-                                           HttpServletRequest request) {
+                                                    @RequestParam(required = false) Map<String, Object> requestQuery,
+                                                    @RequestHeader(required = false) Map<String, String> requestHeaders,
+                                                    HttpServletRequest request) {
         Map<String, Object> body = Arrays.stream(file).collect(Collectors.toMap(
             f -> f.getOriginalFilename(),
             f -> {
@@ -73,9 +69,9 @@ public class DslController {
                                            @RequestParam(required = false) Map<String, Object> requestQuery,
                                            @RequestHeader(required = false) Map<String, String> requestHeaders,
                                            HttpServletRequest request) {
-        String dsl = URLDecoder.decode(request.getRequestURI(), StandardCharsets.UTF_8);
-        // Remove '/' from beginning to read DSLs properly
-        if (dsl.startsWith("/")) dsl = dsl.substring(1);
+        String uri = URLDecoder.decode(request.getRequestURI(), StandardCharsets.UTF_8);
+        // uri = "/dsl/dev/GET/..."
+        String dsl = uri.startsWith("/dsl/") ? uri.substring("/dsl/".length()) : uri;
         if (!properties.getIncomingRequests().getAllowedMethodTypes().contains(request.getMethod())) {
             String errorMsg = "Request received with invalid method type %s for DSL: %s".formatted(request.getMethod(), dsl);
             LoggingUtils.logError(log, errorMsg, request.getRemoteAddr(), INCOMING_REQUEST);
@@ -128,9 +124,9 @@ public class DslController {
 
     @PostMapping(consumes = "text/*")
     public ResponseEntity<Object> queryDslText(@RequestBody(required = false) String requestBody,
-                                           @RequestParam(required = false) Map<String, Object> requestQuery,
-                                           @RequestHeader(required = false) Map<String, String> requestHeaders,
-                                           HttpServletRequest request) {
+                                               @RequestParam(required = false) Map<String, Object> requestQuery,
+                                               @RequestHeader(required = false) Map<String, String> requestHeaders,
+                                               HttpServletRequest request) {
         String subType = request.getContentType().substring(5);
         log.info("queryDSL for media type text/"+ subType);
         return queryDsl(

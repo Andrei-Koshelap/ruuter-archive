@@ -1,13 +1,14 @@
-version: '3.9'
 services:
   ruuter:
+    environment:
+      BUILDTIME: 1737295200000
     container_name: ruuter
     build:
       context: .
     volumes:
       - ./DSL:/DSL
     ports:
-      - 8080:8080
+      - 8081:8081
     networks:
       - ruuter
 

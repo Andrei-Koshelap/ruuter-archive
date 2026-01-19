@@ -54,7 +54,7 @@ class SwitchStepTest extends StepTestBase {
         when(scriptingHelper.evaluateScripts(eq("${currentTime == \"Sunday\"}"), eq(testContext), anyMap(), anyMap(), anyMap())).thenReturn(true);
         when(scriptingHelper.evaluateScripts(eq("${currentTime == \"Saturday\"}"), eq(testContext), anyMap(), anyMap(), anyMap())).thenReturn(false);
         when(scriptingHelper.evaluateScripts(eq("${currentTime == \"Friday\"}"), eq(testContext), anyMap(), anyMap(), anyMap())).thenReturn(false);
-        switchStep.execute(di);
+        switchStep.executeStepAction(di);
 
         assertEquals("fourth_step", switchStep.getNextStepName());
     }

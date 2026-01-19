@@ -41,7 +41,7 @@ class AssignStepTest extends StepTestBase {
             }});
         }};
 
-        assignStep.execute(di);
+        assignStep.executeStepAction(di);
 
         assertEquals(expectedResult, di.getContext().get("key"));
     }
@@ -54,7 +54,7 @@ class AssignStepTest extends StepTestBase {
             }});
         }};
 
-        assignStep.execute(di);
+        assignStep.executeStepAction(di);
 
         assertEquals(expectedResult, di.getContext().get("key"));
     }

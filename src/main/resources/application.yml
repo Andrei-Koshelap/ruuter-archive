@@ -1,5 +1,11 @@
+server:
+  port: 8081
+  error:
+    include-stacktrace: never
+
 application:
-  config-path: ${user.dir}/DSL
+  config-path: "${user.dir}/DSL"
+  constants-path: "${user.dir}/app/constants.ini"
   stopInCaseOfException: true
   logging:
     displayRequestContent: false
@@ -25,23 +31,24 @@ application:
     query:
       anotherVal: 123
   finalResponse:
-      dslWithResponseHttpStatusCode: 200
-      dslWithoutResponseHttpStatusCode: 300
+    dslWithResponseHttpStatusCode: 200
+    dslWithoutResponseHttpStatusCode: 300
   maxStepRecursions: 10
   CORS:
-    allowedOrigins: ["https://test.buerokratt.ee", "https://admin.test.buerokratt.ee/", "https://tim.test.buerokratt.ee/"]
+    #    allowedOrigins: ["https://test.buerokratt.ee", "https://admin.test.buerokratt.ee/", "https://tim.test.buerokratt.ee/"]
+    allowedOrigins: [ "http://localhost:3000", "http://localhost:8081", "http://localhost:8085" ]
     allowCredentials: true
   DSL:
     allowedFiletypes: [".yml", ".yaml", ".tmp", ".DS_Store"]
     processedFiletypes: [".yml", ".yaml"]
     allowDslReloading: true
   internalRequests:
-#    disabled: true
+    #    disabled: true
     allowedIPs: ["193.40.13.13"]
     allowedURLs: ["http://localhost/internalTest"]
-#  openSearchConfiguration:
-#    url: http://host.docker.internal:9200
-#    index: ruuterlog
+  #  openSearchConfiguration:
+  #    url: http://host.docker.internal:9200
+  #    index: ruuterlog
   httpResponseSizeLimit: 256
 
   apiRequestTestingKey: voorshpellhappilo
@@ -63,6 +70,3 @@ logging:
   level:
     root: INFO
 
-server:
-  error:
-    include-stacktrace: never

@@ -40,7 +40,7 @@ class HttpMockStepTest extends StepTestBase {
         }};
 
         when(di.getContext()).thenReturn(testContext);
-        httpMockStep.execute(di);
+        httpMockStep.executeStepAction(di);
 
         assertEquals(expectedResult, di.getContext().get(resultName));
     }

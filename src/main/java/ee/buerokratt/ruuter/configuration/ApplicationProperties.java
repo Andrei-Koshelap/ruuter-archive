@@ -2,6 +2,7 @@ package ee.buerokratt.ruuter.configuration;
 
 import ee.buerokratt.ruuter.domain.steps.http.DefaultHttpDsl;
 import ee.buerokratt.ruuter.domain.Logging;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -12,6 +13,7 @@ import java.util.Map;
 
 @Setter
 @Getter
+@Data
 @ConfigurationProperties(prefix = "application", ignoreUnknownFields = false)
 public class ApplicationProperties {
     private String configPath;
@@ -40,6 +42,8 @@ public class ApplicationProperties {
     private List<String> externalAuthAllowed;
 
     private String apiRequestTestingKey;
+
+    private String constantsPath;
 
     @Setter
     @Getter

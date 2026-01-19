@@ -24,7 +24,7 @@ public class SwitchStep extends DslStep {
     private String elseNextStepName;
 
     @Override
-    protected void executeStepAction(DslInstance di) {
+    public void executeStepAction(DslInstance di) {
 /*
         Optional<Condition> correctStatement =
             conditions.stream()

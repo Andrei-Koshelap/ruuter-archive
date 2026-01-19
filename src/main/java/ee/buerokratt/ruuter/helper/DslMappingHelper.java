@@ -4,34 +4,40 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import ee.buerokratt.ruuter.configuration.ApplicationProperties;
 import ee.buerokratt.ruuter.domain.Dsl;
 import ee.buerokratt.ruuter.domain.steps.*;
-import ee.buerokratt.ruuter.domain.steps.http.HttpMockStep;
 import ee.buerokratt.ruuter.domain.steps.conditional.SwitchStep;
+import ee.buerokratt.ruuter.domain.steps.http.HttpMockStep;
 import ee.buerokratt.ruuter.domain.steps.http.HttpStep;
 import ee.buerokratt.ruuter.helper.exception.InvalidDslException;
 import ee.buerokratt.ruuter.helper.exception.InvalidDslStepException;
 import ee.buerokratt.ruuter.service.OpenSearchSender;
 import ee.buerokratt.ruuter.util.FileUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.nio.file.Paths;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static java.util.stream.Collectors.toMap;
 
 @Slf4j
-@Service
+@Component
+@RequiredArgsConstructor
 public class DslMappingHelper {
     public ApplicationProperties properties;
-    private final ObjectMapper mapper;
+    private final ObjectMapper mapper = new YAMLMapper();
 
     public static final String DSL_NOT_YML_FILE_ERROR_MESSAGE = "DSL is not yml file.";
     public static final String INVALID_STEP_ERROR_MESSAGE = "Invalid step type.";
@@ -40,9 +46,9 @@ public class DslMappingHelper {
 
     private OpenSearchSender openSearchSender;
 
-    public DslMappingHelper(@Qualifier("ymlMapper") ObjectMapper mapper) {
-        this.mapper = mapper;
-    }
+//    public DslMappingHelper(@Qualifier("ymlMapper") ObjectMapper mapper) {
+//        this.mapper = mapper;
+//    }
 
     private void logEvent(String dslName, String dslMethod, String level, StackTraceElement[] stackTrace) {
 /*        openSearchSender.log(
@@ -62,9 +68,10 @@ public class DslMappingHelper {
     }
 
     public Dsl getDslSteps(Path path) {
+//        log.info("Mapper class = {}", mapper.getClass());
         try {
             if (FileUtils.isFiletype(path, properties.getDsl().getProcessedFiletypes())
-               || FileUtils.isGuard(path)) {
+                || FileUtils.isGuard(path)) {
                 Map<String, JsonNode> nodeMap = mapper.readValue(path.toFile(), new TypeReference<>() {});
                 for (String key : nodeMap.keySet()) {
                     JsonNode node = nodeMap.get(key);
@@ -75,7 +82,7 @@ public class DslMappingHelper {
                 throw new IllegalArgumentException(DSL_NOT_YML_FILE_ERROR_MESSAGE);
             }
         } catch (Exception e) {
-            String pathname = path.toString();
+            String pathname = path.toString().replace('\\', '/');
             logEvent(pathname.substring(1, pathname.indexOf('/', 1)),
                 pathname.substring(pathname.indexOf('/', 1)),
                 "STARTUP",
@@ -143,7 +150,7 @@ public class DslMappingHelper {
      */
     private String replaceDslParametersWithValues(String input) {
         if (dslParameters == null || dslParameters.isEmpty()) {
-            initDSLParameters();
+            initDSLParameters(properties.getConstantsPath());
         }
 
         Matcher parameterMatcher = Pattern.compile("\\[#.*?\\]").matcher(input);
@@ -156,18 +163,21 @@ public class DslMappingHelper {
                 dslParameters.containsKey(unwrapParameter(match.group(0))) ?
                     dslParameters.getProperty(unwrapParameter(match.group(0))) :
                     match.group(0)
-                );
+            );
 
         return replaced;
     }
 
-    public void initDSLParameters() {
+    public void initDSLParameters(String constantsPath) {
         try {
             dslParameters = new Properties();
-            dslParameters.load(new FileInputStream("/app/constants.ini"));
+            Path p = Paths.get(constantsPath).toAbsolutePath().normalize();
+            try (InputStream in = Files.newInputStream(p)) {
+                dslParameters.load(in);
+            }
         } catch (IOException e) {
-            log.warn("constants.ini not found or not accessible");
-            throw new RuntimeException(e);
+            log.warn("constants.ini not found or not accessible at {}", constantsPath, e);
+            dslParameters = new Properties();
         }
     }
 
