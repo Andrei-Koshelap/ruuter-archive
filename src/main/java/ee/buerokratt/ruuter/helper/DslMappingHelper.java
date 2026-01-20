@@ -77,6 +77,19 @@ public class DslMappingHelper {
                     JsonNode node = nodeMap.get(key);
                     nodeMap.replace(key, node, mapper.readTree(this.replaceDslParametersWithValues(node.toString())));
                 }
+//                log.error("DSL parse: path={}", path);
+//                log.error("DSL parse: top-level keys={}", nodeMap.keySet());
+//
+//                try {
+//                    log.error("DSL parse: raw nodeMap JSON=\n{}",
+//                        mapper.writerWithDefaultPrettyPrinter().writeValueAsString(nodeMap));
+//                } catch (Exception ignore) {
+//                    log.error("DSL parse: failed to pretty print nodeMap");
+//                }
+//                JsonNode decl = nodeMap.get("declaration");
+//                if (decl != null) {
+//                    log.error("DSL parse: declaration node = {}", decl.toString());
+//                }
                 return convertNodeMapToStepMap(nodeMap);
             } else {
                 throw new IllegalArgumentException(DSL_NOT_YML_FILE_ERROR_MESSAGE);

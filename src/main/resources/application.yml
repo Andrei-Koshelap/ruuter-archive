@@ -7,13 +7,15 @@ application:
   config-path: "${user.dir}/DSL"
   constants-path: "${user.dir}/app/constants.ini"
   stopInCaseOfException: true
+
   logging:
     displayRequestContent: false
     displayResponseContent: false
     printStackTrace: false
     meaningfulErrors: false
+
   incomingRequests:
-    allowedMethodTypes: [ POST, GET ]
+    allowedMethodTypes: [POST, GET]
     headers:
       header: value
 
@@ -22,51 +24,71 @@ application:
     Pragma: no-cache
     Expires: 0
 
-  httpCodesAllowList: [ 200, 201, 202 ]
+  httpCodesAllowList: [200, 201, 202]
+
   defaultDslInCaseOfException:
     dsl: default-dsl
-    requestType: "POST"
+    requestType: POST
     body:
       someVal: "Hello World"
     query:
       anotherVal: 123
+
   finalResponse:
     dslWithResponseHttpStatusCode: 200
     dslWithoutResponseHttpStatusCode: 300
+
   maxStepRecursions: 10
+
   CORS:
-    #    allowedOrigins: ["https://test.buerokratt.ee", "https://admin.test.buerokratt.ee/", "https://tim.test.buerokratt.ee/"]
-    allowedOrigins: [ "http://localhost:3000", "http://localhost:8081", "http://localhost:8085" ]
+    allowedOrigins:
+      - "http://localhost:3000"
+      - "http://localhost:8081"
+      - "http://localhost:8085" # TIM
+      - "http://localhost:8080" # Keycloak (если нужно)
     allowCredentials: true
+
   DSL:
     allowedFiletypes: [".yml", ".yaml", ".tmp", ".DS_Store"]
     processedFiletypes: [".yml", ".yaml"]
     allowDslReloading: true
+
   internalRequests:
-    #    disabled: true
+    # disabled: true
     allowedIPs: ["193.40.13.13"]
     allowedURLs: ["http://localhost/internalTest"]
-  #  openSearchConfiguration:
-  #    url: http://host.docker.internal:9200
-  #    index: ruuterlog
-  httpResponseSizeLimit: 256
 
+  httpResponseSizeLimit: 256
   apiRequestTestingKey: voorshpellhappilo
 
 management:
   endpoints:
     web:
       exposure:
-        include=prometheus:
+        include: "prometheus"
   tracing:
-    enabled:
-      true
+    enabled: true
 
 spring:
   application:
     name: ruuter
 
+  # Если вы решите валидировать JWT прямо в ruuter (resource-server),
+  # issuer-uri должен указывать на Keycloak realm (а не на TIM).
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Вариант 1 (текущий удобный, когда ruuter в другой docker-сети на Windows):
+          issuer-uri: "http://host.docker.internal:8080/realms/tim"
+
+          # Вариант 2 (правильный внутри одной docker-сети, если ruuter подключён к сети keycloak/tim):
+          # issuer-uri: "http://keycloak:8080/realms/tim"
+
 logging:
   level:
     root: INFO
+    # для отладки security/jwt можно временно включить:
+    # org.springframework.security: DEBUG
+    # org.springframework.security.oauth2: DEBUG
 

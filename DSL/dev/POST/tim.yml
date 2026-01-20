@@ -1,0 +1,35 @@
+validate_token:
+  call: http.get
+  args:
+    url: "http://host.docker.internal:8085/jwt/custom-jwt-userinfo"
+    headers:
+      Cookie: "${incoming.headers.cookie}"
+  result: tokenInfo
+
+check_role:
+  switch:
+    - condition: "${tokenInfo.response.body.authorities != null && tokenInfo.response.body.authorities.contains('APP_Admin')}"
+      next: call_backend
+  next: deny
+
+deny:
+  return: "${'{\"error\":\"Forbidden\"}'}"
+  status: 403
+  headers:
+    Content-Type: "application/json"
+
+call_backend:
+  call: http.post
+  args:
+    url: "http://some-service:8080/do-something"
+    headers:
+      Cookie: "${incoming.headers.cookie}"
+      Content-Type: "${incoming.headers['content-type']}"
+    body: "${incoming.body}"
+  result: backend
+
+return_ok:
+  return: "${backend.response.body}"
+  status: 200
+  headers:
+    Content-Type: "${backend.response.headers['content-type']}"

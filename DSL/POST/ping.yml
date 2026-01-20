@@ -1,0 +1,18 @@
+declaration:
+  version: 0.1
+  description: ping
+  method: post
+  accepts: json
+  returns: json
+  namespace: backoffice
+  allowlist:
+    body:
+      - field: input
+        type: string
+
+return_step:
+  return:
+    status: 200
+    body:
+      ok: true
+      echo: ${incoming.body.input}

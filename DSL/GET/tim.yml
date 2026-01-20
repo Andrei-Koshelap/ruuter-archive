@@ -1,0 +1,12 @@
+declaration:
+  version: 0.1
+  description: Ruuter tim route ok
+  method: get
+  returns: json
+  namespace: backoffice
+
+hello:
+  return:
+    status: 200
+    body:
+      msg: "ruuter tim route ok"

@@ -176,6 +176,16 @@ public class DslService {
         log.debug("Loading DSL: "+ dslName + " from project: " + project);
 
         String _dslName=requestType.toUpperCase()+"/"+dslName;
+        if (!dsls.containsKey(project)) {
+            log.error("Unknown project='{}'. Known projects={}", project, dsls.keySet());
+            throw new IllegalArgumentException("Unknown project: " + project);
+        }
+        if (!dsls.get(project).containsKey(requestType.toUpperCase())) {
+            log.error("Unknown method bucket='{}' for project='{}'. Known={}",
+                requestType.toUpperCase(), project, dsls.get(project).keySet());
+            throw new IllegalArgumentException("Unknown method bucket");
+        }
+        log.debug("Known DSL keys={}", dsls.get(project).get(requestType.toUpperCase()).keySet());
 
         log.debug("DSLs in project "+ project +" => " + LoggingUtils.mapDeepToString(dsls.get(project).get(requestType.toUpperCase())));
         log.debug("DSL=> " + dsls.get(project).get(requestType.toUpperCase()).get(_dslName));

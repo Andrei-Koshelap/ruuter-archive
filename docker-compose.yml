@@ -1,17 +1,26 @@
 services:
   ruuter:
-    environment:
-      BUILDTIME: 1737295200000
     container_name: ruuter
     build:
       context: .
     volumes:
       - ./DSL:/DSL
     ports:
-      - 8081:8081
+      - "8081:8081"
+      - "5005:5005"
+    environment:
+      BUILDTIME: 1737295200000
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+      LOGGING_LEVEL_EE_BUEROKRATT_RUUTER: DEBUG
+      LOGGING_LEVEL_EE_BUEROKRATT_RUUTER_HELPER: DEBUG
+      LOGGING_LEVEL_EE_BUEROKRATT_RUUTER_SERVICE: DEBUG
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK: INFO
     networks:
       - ruuter
 
 networks:
   ruuter:
     driver: bridge
+  mytim_net:
+    external: true
+    name: mytim_default
